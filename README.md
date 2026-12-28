@@ -24,6 +24,18 @@ Luego **cierra sesión y elige "bspwm"** en la pantalla de login. ¡Ya está!
 
 ---
 
+## 📸 Capturas (algunos de los 18 temas)
+
+| h4ck3r | cristina |
+|:---:|:---:|
+| ![h4ck3r](screenshots/01-h4ck3r.png) | ![cristina](screenshots/02-cristina.png) |
+| **emilia** | **z0mbi3** |
+| ![emilia](screenshots/03-emilia.png) | ![z0mbi3](screenshots/04-z0mbi3.png) |
+
+> Cambia entre los 18 temas al vuelo con **Alt + Espacio**.
+
+---
+
 ## ✨ Qué incluye
 - **18 temas** (aline, andrea, brenda, cristina, cynthia, daniela, emilia, h4ck3r,
   isabel, jan, karla, marisol, melissa, pamela, silvia, varinka, yael, z0mbi3).
