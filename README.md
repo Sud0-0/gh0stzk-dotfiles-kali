@@ -1,12 +1,26 @@
-# 🐉 Kali gh0stzk Rice — BSPWM en español
+# 🐉 gh0stzk-dotfiles-kali — BSPWM para Kali, en español
 
 Port para **Kali / Debian (apt)** del entorno [**BSPWM de gh0stzk**](https://github.com/gh0stzk/dotfiles):
 **18 temas** con selector al vuelo, **logo de Kali** (dragón) en todas las barras,
 **interfaz en español**, y un **autoinstalador** con todas las dependencias.
 
-> El proyecto original es para Arch Linux. Este repo lo adapta a apt, traduce la
-> interfaz y sustituye lo específico de Arch (actualizaciones con `pacman` → `apt`,
-> logo de Arch → dragón de Kali, etc.).
+> [!IMPORTANT]
+> ## 🙏 Basado en el trabajo de [**gh0stzk/dotfiles**](https://github.com/gh0stzk/dotfiles)
+> Todo el mérito del diseño, los 18 temas y el sistema de rices es de **gh0stzk**.
+> Este repositorio **no es oficial**: solo **adapta su rice de Arch a Kali/Debian**,
+> traduce la interfaz al español y cambia el logo de Arch por el dragón de Kali.
+> Si te gusta, **dale una estrella al repo original** ⭐ → https://github.com/gh0stzk/dotfiles
+> Licencia **GPL-3.0**, igual que el original.
+
+---
+
+## ⚡ Instalación rápida
+```bash
+git clone https://github.com/TU_USUARIO/gh0stzk-dotfiles-kali
+cd gh0stzk-dotfiles-kali
+bash install.sh
+```
+Luego **cierra sesión y elige "bspwm"** en la pantalla de login. ¡Ya está!
 
 ---
 

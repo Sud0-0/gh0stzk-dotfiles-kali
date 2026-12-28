@@ -197,3 +197,5 @@ echo "  • Cierra sesión y elige 'bspwm' en el login."
 echo "  • Cambia de tema con Alt+Espacio · Ayuda con Alt+F1 · Terminal con Win+Enter"
 echo "  • Backup para desinstalar: $BK"
 echo "  • Para volver atrás:  bash $REPO_DIR/uninstall.sh"
+echo
+printf '%s  Rice original de gh0stzk → https://github.com/gh0stzk/dotfiles  ⭐%s\n' "$c_b" "$c_0"
