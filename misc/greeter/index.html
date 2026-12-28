@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    --bg:#232136; --fg:#e0def4; --muted:#908caa;
+    --accent:#ea6f91; --magenta:#c3a5e6; --cyan:#eabbb9; --black:#393552;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ width:100%; height:100%; margin:0; overflow:hidden; color:var(--fg);
+    font-family:"JetBrainsMono Nerd Font","JetBrains Mono","FiraCode Nerd Font Mono",monospace;
+    transition:opacity 1s ease; }
+  html.session_starting{ opacity:0; }
+  /* Fondo */
+  .bg{ position:fixed; inset:0; z-index:0;
+    background:url("background.jpg") center/cover no-repeat;
+    transform:scale(1.03); }
+  .overlay{ position:fixed; inset:0; z-index:1;
+    background:linear-gradient(90deg, rgba(35,33,54,.88) 0%, rgba(35,33,54,.45) 45%, rgba(35,33,54,.15) 100%),
+               linear-gradient(0deg, rgba(20,18,30,.85) 0%, transparent 45%); }
+
+  /* Reloj arriba a la derecha */
+  .topclock{ position:fixed; top:34px; right:44px; z-index:3; text-align:right; }
+  #time{ font-size:52px; font-weight:bold; letter-spacing:1px; color:#fff;
+    text-shadow:0 2px 20px rgba(0,0,0,.6); }
+  #date{ color:var(--cyan); font-size:15px; letter-spacing:3px; margin-top:2px; }
+
+  /* Tarjeta de login abajo a la izquierda */
+  .card{ position:fixed; z-index:3; left:7%; bottom:12%; width:360px;
+    background:rgba(25,23,40,.55); backdrop-filter:blur(14px);
+    border:1px solid rgba(234,111,145,.35); border-radius:16px;
+    padding:30px 28px; box-shadow:0 20px 60px -20px rgba(0,0,0,.8); }
+  .avatar{ width:72px; height:72px; border-radius:50%; margin:-66px 0 14px;
+    background:linear-gradient(135deg,var(--accent),var(--magenta));
+    display:flex; align-items:center; justify-content:center; font-size:34px; color:#fff;
+    box-shadow:0 8px 24px -6px rgba(234,111,145,.7); border:3px solid rgba(25,23,40,.6); }
+  .hello{ font-size:14px; color:var(--muted); }
+  .name{ font-size:26px; font-weight:bold; color:#fff; margin:2px 0 18px; }
+  .name b{ color:var(--accent); }
+  #prompt{ font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--cyan); margin-bottom:7px; }
+  .field{ display:flex; align-items:center; gap:10px;
+    background:rgba(0,0,0,.35); border:1px solid rgba(234,111,145,.3); border-radius:10px;
+    padding:11px 14px; transition:border-color .25s, box-shadow .25s; }
+  .field:focus-within{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(234,111,145,.18); }
+  .field .ic{ color:var(--accent); font-size:15px; }
+  input#entry{ flex:1; background:transparent; border:none; outline:none;
+    color:#fff; font-family:inherit; font-size:15px; }
+  input#entry::placeholder{ color:var(--muted); }
+  #messages{ min-height:18px; margin-top:12px; font-size:12px; color:var(--accent); visibility:hidden; }
+  .row{ display:flex; align-items:center; justify-content:space-between; margin-top:18px; }
+  select#session{ background:rgba(0,0,0,.4); color:var(--fg); border:1px solid rgba(234,111,145,.3);
+    border-radius:8px; padding:6px 8px; font-family:inherit; font-size:12px; outline:none; cursor:pointer; }
+  select#session:focus{ border-color:var(--cyan); }
+  .enter{ background:linear-gradient(135deg,var(--accent),var(--magenta)); color:#1a1826;
+    border:none; border-radius:9px; padding:9px 18px; font-family:inherit; font-weight:bold;
+    font-size:13px; cursor:pointer; transition:transform .15s, filter .15s; }
+  .enter:hover{ transform:translateY(-1px); filter:brightness(1.08); }
+
+  /* Barra inferior */
+  .foot{ position:fixed; z-index:3; bottom:26px; right:44px; display:flex; gap:14px; align-items:center; }
+  .host{ color:var(--muted); font-size:12px; letter-spacing:2px; margin-right:6px; }
+  .foot button{ background:rgba(0,0,0,.35); border:1px solid rgba(234,111,145,.3); color:var(--accent);
+    width:40px; height:40px; border-radius:10px; font-size:16px; cursor:pointer; transition:.2s; }
+  .foot button:hover{ background:var(--accent); color:#1a1826; }
+</style>
+<link rel="stylesheet" href="colors.css">
+</head>
+<body id="body">
+  <div class="bg"></div>
+  <div class="overlay"></div>
+
+  <div class="topclock">
+    <div id="time">--:--</div>
+    <div id="date">—</div>
+  </div>
+
+  <div class="card">
+    <div class="avatar">&#9829;</div>
+    <div class="hello">bienvenida de vuelta</div>
+    <div class="name"><b id="uname">sud0</b>@kali</div>
+
+    <div id="prompt">iniciando...</div>
+    <form action="javascript:handle_input();">
+      <div class="field">
+        <span class="ic" id="ic">&#128100;</span>
+        <input id="entry" autocomplete="off" autofocus placeholder="" />
+      </div>
+    </form>
+    <div id="messages"></div>
+
+    <div class="row">
+      <select id="session" title="Entorno"></select>
+      <button type="button" class="enter" onclick="handle_input()">Entrar &#8594;</button>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span class="host">sud0@kali</span>
+    <button title="Reiniciar" onclick="lightdm.restart();">&#8635;</button>
+    <button title="Apagar" onclick="lightdm.shutdown();">&#9211;</button>
+  </div>
+
+<script>
+  var MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  var DIAS=["dom","lun","mar","mié","jue","vie","sáb"];
+  function tick(){
+    var d=new Date(), p=function(n){return (n<10?'0':'')+n;};
+    var t=document.getElementById('time'), f=document.getElementById('date');
+    if(t) t.textContent=p(d.getHours())+':'+p(d.getMinutes());
+    if(f) f.textContent=DIAS[d.getDay()]+' '+d.getDate()+' '+MESES[d.getMonth()];
+  }
+  setInterval(tick,1000); tick();
+
+  /* ── Autenticación (API web-greeter) ── */
+  window.show_prompt = function(text, type){
+    var prompt=document.getElementById("prompt"), entry=document.getElementById("entry"), ic=document.getElementById("ic");
+    if(type==0){ prompt.textContent="Usuario"; entry.type="text"; ic.innerHTML="&#128100;"; }
+    else { prompt.textContent="Contraseña"; entry.type="password"; ic.innerHTML="&#128274;"; }
+    entry.value=""; entry.focus();
+  };
+  window.show_message = function(text, type){
+    if(!text || !text.length) return;
+    var m=document.getElementById('messages'); m.style.visibility="visible";
+    m.textContent=(type=='error'?'✖ ':'')+text;
+  };
+  function populate_sessions(){
+    var sel=document.getElementById('session');
+    if(!sel || !window.lightdm || !window.lightdm.sessions) return;
+    sel.innerHTML=""; var def=window.lightdm.default_session;
+    window.lightdm.sessions.forEach(function(s){
+      var o=document.createElement('option'); o.value=s.key; o.textContent=s.name||s.key;
+      if(s.key===def) o.selected=true; sel.appendChild(o);
+    });
+  }
+  window.authentication_complete = function(){
+    if(window.lightdm.is_authenticated){
+      var sel=document.getElementById('session');
+      var session=(sel && sel.value) ? sel.value : window.lightdm.default_session;
+      document.documentElement.addEventListener('transitionend', function(){ window.lightdm.start_session(session); });
+      document.documentElement.className='session_starting';
+    } else {
+      show_message("Acceso denegado","error");
+      setTimeout(start_authentication, 1600);
+    }
+  };
+  function autologin_timer_expired(u){}
+  function clear_messages(){ var m=document.getElementById("messages"); m.textContent=""; m.style.visibility="hidden"; }
+  window.start_authentication = function(){ clear_messages(); window.lightdm.authenticate(null); };
+  window.handle_input = function(){ window.lightdm.respond(document.getElementById("entry").value); };
+  window.addEventListener("GreeterReady", function(){
+    window.lightdm.show_message.connect(show_message);
+    window.lightdm.show_prompt.connect(show_prompt);
+    window.lightdm.authentication_complete.connect(authentication_complete);
+    window.lightdm.autologin_timer_expired.connect(autologin_timer_expired);
+    populate_sessions();
+    start_authentication();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# LoginSync - exporta el fondo y los colores del rice activo al login (web-greeter).
+# Se llama al final de Theme.sh. Silencioso y a prueba de fallos.
+
+THEME_DIR="/usr/share/web-greeter/themes/rice-login"
+BSPWM_DIR="$HOME/.config/bspwm"
+
+# Si el tema del login no está o no es escribible, no hacer nada.
+[ -d "$THEME_DIR" ] && [ -w "$THEME_DIR" ] || exit 0
+
+# Rice activo
+[ -r "$BSPWM_DIR/.rice" ] || exit 0
+read -r RICE < "$BSPWM_DIR/.rice"
+CFG="$BSPWM_DIR/rices/$RICE/theme-config.bash"
+[ -r "$CFG" ] || exit 0
+
+# Wallpaper actual (desde ~/.fehbg)
+WALL=""
+if [ -r "$HOME/.fehbg" ]; then
+    WALL=$(grep -oE "'[^']+'" "$HOME/.fehbg" | tail -1 | tr -d "'")
+fi
+# Si no hay, usa el primero del rice
+[ -n "$WALL" ] && [ -f "$WALL" ] || WALL=$(find "$BSPWM_DIR/rices/$RICE/walls" -type f 2>/dev/null | sort | head -1)
+
+# Convertir wallpaper -> background.jpg del login
+if [ -n "$WALL" ] && [ -f "$WALL" ]; then
+    if command -v magick >/dev/null 2>&1; then
+        magick "$WALL" -quality 88 "$THEME_DIR/background.jpg" 2>/dev/null
+    elif command -v convert >/dev/null 2>&1; then
+        convert "$WALL" -quality 88 "$THEME_DIR/background.jpg" 2>/dev/null
+    fi
+fi
+
+# Leer colores del rice (sin ejecutar todo el archivo)
+get() { grep -m1 -E "^$1=" "$CFG" 2>/dev/null | cut -d'"' -f2; }
+BG=$(get bg);      FG=$(get fg);       BLACK=$(get black)
+RED=$(get red);    MAGENTA=$(get magenta); CYAN=$(get cyan)
+ACCENT="$RED"; [ -n "$ACCENT" ] || ACCENT="#ea6f91"
+[ -n "$BG" ] || BG="#232136"; [ -n "$FG" ] || FG="#e0def4"
+[ -n "$MAGENTA" ] || MAGENTA="$ACCENT"; [ -n "$CYAN" ] || CYAN="$FG"
+[ -n "$BLACK" ] || BLACK="#191726"
+
+# Escribir colors.css (sobrescribe las variables del tema)
+cat > "$THEME_DIR/colors.css" <<CSS
+:root{
+  --bg:${BG}; --fg:${FG}; --muted:${FG};
+  --accent:${ACCENT}; --magenta:${MAGENTA}; --cyan:${CYAN}; --black:${BLACK};
+}
+CSS
+
+exit 0

@@ -1,0 +1,48 @@
+# ═══ GRUB · gh0stzk dotfiles · oscuro minimalista ═══
+desktop-image: "background.png"
+desktop-color: "#0d0d12"
+title-text: ""
+message-font: "fira14"
+message-color: "#c0caf5"
+terminal-font: "fira14"
+
++ boot_menu {
+  left = 30%
+  width = 40%
+  top = 32%
+  height = 46%
+  item_font = "fira18"
+  item_color = "#9aa5ce"
+  selected_item_font = "fira18"
+  selected_item_color = "#ffffff"
+  item_height = 38
+  item_padding = 8
+  item_spacing = 8
+  scrollbar = true
+  scrollbar_width = 4
+  scrollbar_thumb_color = "#7aa2f7"
+}
+
++ progress_bar {
+  id = "__timeout__"
+  left = 30%
+  width = 40%
+  top = 82%
+  height = 18
+  font = "fira14"
+  text_color = "#7aa2f7"
+  fg_color = "#7aa2f7"
+  bg_color = "#1a1b26"
+  border_color = "#2a2b3d"
+  text = "@TIMEOUT_NOTIFICATION_MIDDLE@"
+}
+
++ label {
+  left = 30%
+  width = 40%
+  top = 88%
+  align = "center"
+  font = "fira14"
+  color = "#565f89"
+  text = "↑ ↓ seleccionar   ·   Enter arrancar   ·   e editar   ·   c consola"
+}

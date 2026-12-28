@@ -1,0 +1,67 @@
+#!/bin/sh
+# =============================================================
+# gh0stzk
+# https://github.com/gh0stzk/dotfiles
+# 10.07.2024 07:05:25
+# Montar and unmount Android device using simple-mtpfs and Rofi
+#
+# Copyright (C) 2021-2026 gh0stzk <z0mbi3.zk@protonmail.com>
+# Licensed under GPL-3.0 license
+# =============================================================
+
+BASE_MOUNT_POINT="$HOME/Android_Montar"
+ROFI_THEME="$HOME/.config/bspwm/config/rofi-themes/Android.rasi"
+
+list_devices() {
+	simple-mtpfs -l | awk -F': ' '{print $1 " " $2}' | rofi -dmenu -p "Selecciona un dispositivo" -theme "$ROFI_THEME"
+}
+
+is_mounted() {
+	mount | grep "$1" >/dev/null
+}
+
+mount_device() {
+	DEVICE_NUM=$1
+	MOUNT_POINT=$2
+	if [ ! -d "$MOUNT_POINT" ]; then
+		mkdir -p "$MOUNT_POINT"
+	fi
+
+	if simple-mtpfs --device "$DEVICE_NUM" "$MOUNT_POINT"; then
+		dunstify -i phone -a Android "Montar Android" "Android device $DEVICE_NUM mounted at $MOUNT_POINT"
+	else
+		dunstify -i phone -a Android "Montar Android" "Failed to mount Android device $DEVICE_NUM"
+	fi
+}
+
+unmount_device() {
+	MOUNT_POINT=$1
+	if fusermount -u "$MOUNT_POINT"; then
+		dunstify -i phone -a Android "Desmontar Android" "Android device unmounted from $MOUNT_POINT"
+		rmdir "$MOUNT_POINT"
+	else
+		dunstify -i phone -a Android "Desmontar Android" "No se pudo desmontar el dispositivo"
+	fi
+}
+
+DEVICE=$(list_devices)
+DEVICE_NUM=$(echo "$DEVICE" | awk '{print $1}')
+DEVICE_NAME=$(echo "$DEVICE" | awk '{$1=""; print $0}' | xargs) # Remove the leading number and trim whitespace
+MOUNT_POINT="$BASE_MOUNT_POINT/$DEVICE_NAME"
+
+if [ -z "$DEVICE_NUM" ]; then
+	dunstify -i phone -a Android "Montar Android" "Ningún dispositivo seleccionado"
+	exit 1
+fi
+
+if is_mounted "$MOUNT_POINT"; then
+	ACTION=$(echo "Desmontar" | rofi -dmenu -p "$DEVICE_NAME is mounted" -theme "$ROFI_THEME")
+	if [ "$ACTION" = "Desmontar" ]; then
+		unmount_device "$MOUNT_POINT"
+	fi
+else
+	ACTION=$(echo "Montar" | rofi -dmenu -p "$DEVICE_NAME is not mounted" -theme "$ROFI_THEME")
+	if [ "$ACTION" = "Montar" ]; then
+		mount_device "$DEVICE_NUM" "$MOUNT_POINT"
+	fi
+fi
