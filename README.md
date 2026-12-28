@@ -34,6 +34,11 @@ Luego **cierra sesión y elige "bspwm"** en la pantalla de login. ¡Ya está!
 
 > Cambia entre los 18 temas al vuelo con **Alt + Espacio**.
 
+### 🖼️ Fondos de pantalla incluidos
+![Fondos de pantalla](screenshots/wallpapers.jpg)
+
+> Cada tema trae varios fondos; cámbialos con el selector de fondos del rice.
+
 ---
 
 ## ✨ Qué incluye
